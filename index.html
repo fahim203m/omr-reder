@@ -1,145 +1,117 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>OMR MCQ Reader</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 min-h-screen p-6 font-sans">
 
-  <div class="max-w-6xl mx-auto">
-    <div class="bg-white rounded-3xl shadow-xl p-8 border border-gray-200">
+<body class="bg-gray-100 p-6 font-sans">
 
-      <div class="flex flex-col md:flex-row items-center justify-between mb-8 gap-4">
-        <div>
-          <h1 class="text-4xl font-bold text-gray-800">OMR MCQ Reader</h1>
-          <p class="text-gray-500 mt-2">Upload OMR sheet and check results instantly</p>
-        </div>
+  <div class="max-w-7xl mx-auto">
 
-        <div class="bg-blue-100 text-blue-700 px-4 py-2 rounded-xl font-semibold">
-          Fahim Scanner
-        </div>
+    <div class="bg-white p-8 rounded-3xl shadow-xl">
+
+      <h1 class="text-4xl font-bold text-center text-blue-700 mb-2">
+        OMR MCQ Reader
+      </h1>
+
+      <p class="text-center text-gray-500 mb-10">
+        50 MCQ Answer Checker
+      </p>
+
+      <!-- MCQ SECTION -->
+      <div id="mcqContainer"
+        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
       </div>
 
-      <div class="grid md:grid-cols-2 gap-8">
-
-        <div class="bg-gray-50 border-2 border-dashed border-gray-300 rounded-3xl p-10 text-center hover:border-blue-500 duration-300">
-          <div class="text-6xl mb-4">📄</div>
-
-          <h2 class="text-2xl font-bold text-gray-700 mb-2">
-            Upload OMR Sheet
-          </h2>
-
-          <p class="text-gray-500 mb-6">
-            JPG, PNG or PDF supported
-          </p>
-
-          <label class="cursor-pointer inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-semibold duration-300">
-            Choose File
-            <input type="file" id="fileInput" class="hidden">
-          </label>
-        </div>
-
-        <div class="bg-gray-50 rounded-3xl p-8 border border-gray-200">
-          <h2 class="text-2xl font-bold text-gray-700 mb-6">Answer Key</h2>
-
-          <div id="answerContainer" class="grid grid-cols-2 gap-4"></div>
-
-          <button onclick="checkResult()"
-            class="w-full mt-6 bg-green-600 hover:bg-green-700 text-white py-3 rounded-2xl font-bold text-lg duration-300">
-            Check Result
-          </button>
-        </div>
+      <!-- BUTTON -->
+      <div class="text-center mt-10">
+        <button onclick="showAnswers()"
+          class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-2xl text-lg font-bold">
+          Submit Answers
+        </button>
       </div>
 
-      <div class="mt-10 grid md:grid-cols-4 gap-6">
+      <!-- RESULT -->
+      <div class="mt-10 bg-gray-100 rounded-3xl p-6">
 
-        <div class="bg-green-100 rounded-3xl p-6 text-center">
-          <h3 class="text-xl font-bold text-green-700">Correct</h3>
-          <p id="correct" class="text-4xl font-bold mt-3 text-green-800">0</p>
+        <h2 class="text-2xl font-bold mb-5 text-gray-700">
+          Selected Answers
+        </h2>
+
+        <div id="resultContainer"
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10 gap-4">
         </div>
 
-        <div class="bg-red-100 rounded-3xl p-6 text-center">
-          <h3 class="text-xl font-bold text-red-700">Wrong</h3>
-          <p id="wrong" class="text-4xl font-bold mt-3 text-red-800">0</p>
-        </div>
-
-        <div class="bg-yellow-100 rounded-3xl p-6 text-center">
-          <h3 class="text-xl font-bold text-yellow-700">Blank</h3>
-          <p id="blank" class="text-4xl font-bold mt-3 text-yellow-800">0</p>
-        </div>
-
-        <div class="bg-blue-100 rounded-3xl p-6 text-center">
-          <h3 class="text-xl font-bold text-blue-700">Score</h3>
-          <p id="score" class="text-4xl font-bold mt-3 text-blue-800">0%</p>
-        </div>
-      </div>
-
-      <div class="mt-10 bg-gray-50 rounded-3xl p-8 border border-gray-200">
-        <h2 class="text-2xl font-bold text-gray-700 mb-6">Detected Answers</h2>
-
-        <div id="detectedAnswers" class="grid grid-cols-2 md:grid-cols-5 gap-4"></div>
       </div>
 
     </div>
+
   </div>
 
   <script>
 
-    const answerContainer = document.getElementById('answerContainer');
-    const detectedAnswers = document.getElementById('detectedAnswers');
+    const mcqContainer = document.getElementById("mcqContainer");
+    const resultContainer = document.getElementById("resultContainer");
 
-    const detected = ['A', 'C', 'B', 'D', 'A', 'B', 'C', 'D', 'A', 'C'];
+    // CREATE 50 MCQ
+    for(let i = 1; i <= 50; i++) {
 
-    for(let i = 1; i <= 10; i++) {
-      answerContainer.innerHTML += `
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center justify-between">
-          <span class="font-semibold text-gray-700">Q${i}</span>
+      mcqContainer.innerHTML += `
+      
+      <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 shadow-sm">
 
-          <select id="q${i}" class="border rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-blue-400">
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-          </select>
-        </div>
+        <h2 class="font-bold text-lg mb-3 text-gray-700">
+          Question ${i}
+        </h2>
+
+        <select id="q${i}"
+          class="w-full border rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-blue-400">
+
+          <option value="">Select</option>
+          <option>A</option>
+          <option>B</option>
+          <option>C</option>
+          <option>D</option>
+
+        </select>
+
+      </div>
       `;
     }
 
-    detected.forEach((ans, index) => {
-      detectedAnswers.innerHTML += `
-        <div class="bg-white rounded-2xl border border-gray-200 p-4 text-center shadow-sm">
-          <p class="text-gray-500 text-sm">Question ${index + 1}</p>
-          <h3 class="text-3xl font-bold text-blue-700 mt-2">${ans}</h3>
+    // SHOW ANSWERS
+    function showAnswers() {
+
+      resultContainer.innerHTML = "";
+
+      for(let i = 1; i <= 50; i++) {
+
+        const answer = document.getElementById(`q${i}`).value || "Blank";
+
+        resultContainer.innerHTML += `
+        
+        <div class="bg-white border border-gray-200 rounded-2xl p-3 text-center shadow-sm">
+
+          <p class="text-sm text-gray-500">
+            Q${i}
+          </p>
+
+          <h2 class="text-2xl font-bold text-blue-700 mt-1">
+            ${answer}
+          </h2>
+
         </div>
-      `;
-    });
-
-    function checkResult() {
-      let correct = 0;
-      let wrong = 0;
-
-      for(let i = 1; i <= 10; i++) {
-        const answer = document.getElementById(`q${i}`).value;
-
-        if(answer === detected[i - 1]) {
-          correct++;
-        } else {
-          wrong++;
-        }
+        `;
       }
-
-      const score = correct * 10;
-
-      document.getElementById('correct').innerText = correct;
-      document.getElementById('wrong').innerText = wrong;
-      document.getElementById('blank').innerText = 0;
-      document.getElementById('score').innerText = score + '%';
     }
 
   </script>
 
 </body>
 </html>
+```
